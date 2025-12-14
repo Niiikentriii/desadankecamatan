@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- FIX 1: viewport supaya HP bisa scroll & zoom normal -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <!-- CSS Leaflet & qgis2web -->
+    <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+    <link rel="stylesheet" href="css/L.Control.Locate.min.css">
+    <link rel="stylesheet" href="css/qgis2web.css">
+    <link rel="stylesheet" href="css/fontawesome-all.min.css">
+    <link rel="stylesheet" href="css/leaflet.photon.css">
+
+    <!-- FIX 2: height WAJIB pakai vh supaya muncul di HP -->
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        #map {
+            width: 100%;
+            height: 100vh; /* INI KUNCI BIAR HP GA BLANK */
+        }
+    </style>
+
+    <title>Peta Desa Sokanegara</title>
+</head>
+<body>
+
+<!-- CONTAINER MAP (WAJIB ADA & TIDAK BOLEH DIUBAH ID-NYA) -->
+<div id="map"></div>
+
+<!-- JS qgis2web & Leaflet -->
+<script src="js/qgis2web_expressions.js"></script>
+<script src="js/leaflet.js"></script>
+<script src="js/L.Control.Layers.Tree.min.js"></script>
+<script src="js/L.Control.Locate.min.js"></script>
+<script src="js/multi-style-layer.js"></script>
+<script src="js/leaflet.rotatedMarker.js"></script>
+<script src="js/leaflet.pattern.js"></script>
+<script src="js/leaflet-hash.js"></script>
+<script src="js/Autolinker.min.js"></script>
+<script src="js/rbush.min.js"></script>
+<script src="js/labelgun.min.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/leaflet.photon.js"></script>
+
+<!-- DATA GEOJSON (PASTIKAN FOLDER data/ ADA DI GITHUB) -->
+<script src="data/RW_0.js"></script>
+<script src="data/RT_1.js"></script>
+<script src="data/desaa_2.js"></script>
+<script src="data/Rumah_3.js"></script>
+<script src="data/Point_4.js"></script>
+<script src="data/jalan_5.js"></script>
+<script src="data/sungai_6.js"></script>
+<script src="data/Jalan1_7.js"></script>
+
+<script>
+/* ================== MAP INIT ================== */
+var map = L.map('map', {
+    zoomControl: false,
+    maxZoom: 28,
+    minZoom: 1
+}).fitBounds([
+    [-7.431123423793307,109.21815553792123],
+    [-7.41194929065571,109.25502824481941]
+]);
+
+L.control.zoom({ position: 'topleft' }).addTo(map);
+L.control.locate({ locateOptions: { maxZoom: 19 } }).addTo(map);
+
+var hash = new L.Hash(map);
+
+map.attributionControl.setPrefix(
+    '<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> · ' +
+    '<a href="https://leafletjs.com">Leaflet</a> · ' +
+    '<a href="https://qgis.org">QGIS</a>'
+);
+
+/* ================== HIGHLIGHT ================== */
+var highlightLayer;
+function highlightFeature(e) {
+    highlightLayer = e.target;
+    highlightLayer.setStyle({
+        fillColor: '#ffff00',
+        fillOpacity: 1
+    });
+    highlightLayer.openPopup();
+}
+
+/* ================== CONTOH 1 LAYER (RW) ================== */
+function pop_RW_0(feature, layer) {
+    layer.on({
+        mouseover: highlightFeature,
+        mouseout: function () { layer.closePopup(); }
+    });
+
+    layer.bindPopup(
+        '<b>RW:</b> ' + feature.properties.RW + '<br>' +
+        '<b>Desa:</b> ' + feature.properties.Desa
+    );
+}
+
+function style_RW_0() {
+    return {
+        color: '#2e7d32',
+        weight: 1,
+        fillOpacity: 0.6
+    };
+}
+
+var layer_RW_0 = new L.geoJson(json_RW_0, {
+    onEachFeature: pop_RW_0,
+    style: style_RW_0
+}).addTo(map);
+
+</script>
+</body>
+</html>
